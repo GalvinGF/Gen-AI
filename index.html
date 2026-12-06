@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>首发名单</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+      color: #202722;
+      background: #fafbf8;
+      --muted: #536059;
+      --line: #d8ded7;
+      --green: #224f38;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .layout {
+      width: min(100% - 48px, 1024px);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 640px);
+      gap: clamp(32px, 7vw, 96px);
+      padding-block: clamp(38px, 9vh, 104px);
+    }
+    aside { align-self: start; border-top: 2px solid var(--green); }
+    aside h2 { margin: 16px 0 0; font-size: 1rem; }
+    dl { margin: 12px 0 0; }
+    dl div { padding-block: 12px; border-bottom: 1px solid var(--line); }
+    dt, .time, .speaker { color: var(--muted); font-size: .875rem; }
+    dd { margin: 5px 0 0; font-size: .95rem; }
+    .time { margin: 0; }
+    h1 {
+      margin: 12px 0 18px;
+      font-family: "Songti SC", "Noto Serif CJK SC", serif;
+      font-size: clamp(2.5rem, 7vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.12;
+    }
+    .scene { color: var(--muted); margin: 0 0 32px; line-height: 1.8; }
+    .exchange {
+      border-left: 2px solid var(--line);
+      padding: 4px 0 4px 20px;
+      margin: 0 0 28px;
+    }
+    .exchange[data-turn="reveal"] {
+      border-left-color: var(--green);
+      animation: reveal 320ms ease-out both;
+    }
+    .speaker { margin: 0 0 7px; }
+    .line { margin: 0; font-size: clamp(1.125rem, 3vw, 1.375rem); line-height: 1.75; }
+    .your-line { margin: 0 0 18px; color: var(--muted); line-height: 1.6; }
+    #choices { display: grid; gap: 10px; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      line-height: 1.5;
+      padding: 12px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 160ms, background-color 160ms;
+    }
+    button:hover { border-color: var(--green); background: #f0f5ee; }
+    button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .exchange:focus { outline: none; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 690px) {
+      .layout { display: block; width: min(100% - 36px, 520px); }
+      aside { margin-bottom: 32px; }
+      dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+      .exchange[data-turn="reveal"] { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside aria-labelledby="match-title">
+      <h2 id="match-title">联赛第 12 轮</h2>
+      <dl>
+        <div><dt>今晚对手</dt><dd>北港联</dd></div>
+        <div><dt>上轮比分</dt><dd>1–1 平局</dd></div>
+        <div><dt>首发中锋</dt><dd>陈默</dd></div>
+        <div><dt>替补中锋</dt><dd>林远</dd></div>
+      </dl>
+    </aside>
+    <main>
+      <p class="time">赛前 40 分钟 · 更衣室外</p>
+      <h1 id="scene-title">首发名单</h1>
+      <p class="scene">你刚把名单贴到墙上。林远等队友都走了，才过来找你。</p>
+      <div id="conversation" role="log" aria-label="赛前谈话" aria-live="polite"></div>
+      <div id="choices" aria-label="教练的回应"></div>
+    </main>
+  </div>
+  <script>
+    const scenes = {
+      start: {
+        line: "教练，你上周说，今晚会考虑让我首发。我想问问，你后来是怎么决定的？",
+        choices: [
+          { label: "你看到名单的时候，在想什么？", next: "listen" },
+          { label: "北港联很擅长高位逼抢，陈默能背身接球。", next: "explain" },
+        ],
+      },
+      listen: {
+        reveal: true,
+        line: "我爸今天特意换了班来看我。其实就算踢不上我也能跟他说，我只是希望先从你这儿听到。",
+        choices: [
+          { label: "我应该在贴名单之前先跟你谈。", next: "acknowledge" },
+          { label: "我们现在还有时间，我跟你说说今晚的安排。", next: "plan" },
+        ],
+      },
+      explain: {
+        line: "我知道陈默擅长这个。可如果我不来找你，你本来打算什么时候跟我说？",
+        choices: [
+          { label: "你说得对，这件事我应该提前跟你说。", next: "acknowledge" },
+          { label: "我本来想赛后再聊。你希望我什么时候告诉你？", next: "ask" },
+        ],
+      },
+      acknowledge: {
+        reveal: true,
+        line: "……好。下次名单出来之前，哪怕就两分钟，先叫我过来一趟。",
+      },
+      plan: {
+        line: "好，你说。我也想知道，如果下半场你叫我上去，你希望我先做什么。",
+      },
+      ask: {
+        reveal: true,
+        line: "贴名单之前吧。我爸为了今晚换了班。我想能自己告诉他，我今天会从哪儿看开场。",
+      },
+    };
+
+    const conversation = document.getElementById("conversation");
+    const choices = document.getElementById("choices");
+
+    function paragraph(text, className) {
+      const element = document.createElement("p");
+      element.className = className;
+      element.textContent = text;
+      return element;
+    }
+
+    function showScene(key, reply) {
+      const scene = scenes[key];
+      const exchange = document.createElement("div");
+      exchange.className = "exchange";
+      if (scene.reveal) exchange.dataset.turn = "reveal";
+      if (reply) exchange.append(paragraph("你：「" + reply + "」", "your-line"));
+      exchange.append(paragraph("林远", "speaker"), paragraph(scene.line, "line"));
+      conversation.append(exchange);
+
+      choices.replaceChildren();
+      for (const choice of scene.choices ?? []) {
+        addChoice(choice.label, () => showScene(choice.next, choice.label));
+      }
+      if (!scene.choices) {
+        addChoice("重新开始", () => {
+          conversation.replaceChildren();
+          showScene("start");
+          choices.firstElementChild.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        });
+      }
+      if (reply) {
+        exchange.tabIndex = -1;
+        exchange.focus({ preventScroll: true });
+        exchange.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function addChoice(label, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", onClick);
+      choices.append(button);
+    }
+
+    showScene("start");
+  </script>
+</body>
+</html>
