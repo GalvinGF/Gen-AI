@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>页间 Folio · 写作工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
+  <style>
+    body { font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; color:#253e33; background:#f8f7f1; margin:0 }
+    .serif { font-family:"Noto Serif SC","Songti SC",serif }
+    button { font-family:inherit }
+    [aria-pressed=true] { background:#f6f4e8; color:#183e2d }
+    :focus-visible { outline:3px solid #b66a35; outline-offset:3px }
+    .story-panel { overflow:hidden; position:relative; min-height:75vh; display:flex; align-items:center; background:#203f32; color:#f6f3e8; border-radius:24px; padding:clamp(28px,6vw,80px) }
+    .story-orbit { position:absolute; right:-8%; width:min(60vw,650px); aspect-ratio:1; border:1px solid rgba(255,255,255,.22); border-radius:50%; pointer-events:none }
+    .story-orbit::after { content:""; position:absolute; inset:16%; border:1px solid rgba(255,255,255,.17); border-radius:50% }
+    .story-copy { position:relative; max-width:620px; z-index:1 }
+    .story-word { color:#d0d9b5 }
+    .scroll-line { transform-origin:left; height:2px; background:#a4bb9c; width:100%; margin-top:2rem }
+  </style>
+</head>
+<body>
+  <header class="mx-auto flex max-w-7xl items-center justify-between border-b border-stone-300 px-6 py-5 lg:px-12">
+    <a href="#" class="flex items-center gap-3 font-semibold"><span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-lg bg-[#244c39] text-xl text-[#f5f1db]">页</span>页间 Folio</a>
+    <nav aria-label="主导航" class="flex gap-5 text-sm"><a href="folio-app.html" aria-current="page" class="font-semibold">首页</a><a href="folio-features.html" class="hover:underline">功能</a><a href="folio-workspace.html" class="hover:underline">工作台</a></nav>
+  </header>
+  <main class="mx-auto max-w-7xl px-6 lg:px-12">
+    <section class="grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[0.85fr_1.15fr]">
+      <div>
+        <p class="mb-5 text-sm tracking-widest text-[#596c5d]">写作与笔记 App</p>
+        <h1 class="serif text-5xl font-semibold leading-tight md:text-6xl">从一条笔记，<br>到一篇文章。</h1>
+        <p class="my-7 max-w-sm leading-8 text-[#536357]">页间把沿途记下的片段收进同一本笔记。写到一半，随时翻回当时的那句话。</p>
+        <a href="folio-workspace.html" id="try-demo" class="inline-flex rounded-full bg-[#244c39] px-6 py-3 text-sm font-medium text-white hover:bg-[#356447]" data-motion>体验工作台</a>
+      </div>
+      <div id="preview" class="scroll-mt-6 rounded-3xl bg-[#dbe4d4] p-4 sm:p-8">
+        <div class="overflow-hidden rounded-xl border border-[#bac8b7] bg-[#fffef8] shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#284736] px-5 py-3 text-sm text-white">
+            <span>我的笔记本</span>
+            <div role="group" aria-label="工作台预览" class="flex rounded-md border border-white/30 p-0.5">
+              <button id="draft" type="button" aria-pressed="true" aria-controls="sheet" class="rounded px-3 py-1">草稿</button>
+              <button id="notes" type="button" aria-pressed="false" aria-controls="sheet" class="rounded px-3 py-1">素材</button>
+            </div>
+          </div>
+          <article id="sheet" aria-live="polite" class="min-h-80 px-6 py-8 sm:px-9">
+            <p id="category" class="text-xs tracking-widest text-[#626e60]">散文集 / 草稿</p>
+            <h2 id="sheet-title" class="serif my-5 text-3xl font-semibold">河岸的慢镜头</h2>
+            <p id="paragraph" class="leading-8">清晨六点，我沿着河岸走了一段。桥下的水面还暗着，第一班渡船驶过去，岸边那些倒着的窗户就一扇扇亮了起来。</p>
+            <p id="excerpt" class="mt-6 border-l-2 border-[#b48148] pl-4 text-sm leading-7 text-[#606958]">写作备忘 · 再听一次靠岸时的声音。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="features" aria-label="功能介绍" class="grid gap-7 border-t border-stone-300 py-10 sm:grid-cols-3">
+      <div data-reveal><h2 class="serif mb-2 text-xl font-semibold">随手摘录</h2><p class="text-sm leading-7 text-[#536357]">把一句对话、一处细节记成素材，留到动笔时再用。</p></div>
+      <div data-reveal><h2 class="serif mb-2 text-xl font-semibold">随稿查阅</h2><p class="text-sm leading-7 text-[#536357]">在同一本笔记里切换草稿与素材，找回观察发生的现场。</p></div>
+      <div data-reveal><h2 class="serif mb-2 text-xl font-semibold">留个伏笔</h2><p class="text-sm leading-7 text-[#536357]">把还想补写的地方留在段落旁，下次打开就能接着写。</p></div>
+    </section>
+    <section class="py-24 md:py-36" aria-labelledby="idea-title">
+      <p data-story-reveal class="mb-6 text-sm tracking-widest text-[#65776a]">从观察开始</p>
+      <h2 id="idea-title" data-story-reveal class="serif max-w-4xl text-4xl leading-snug md:text-6xl">一个瞬间，<br>也值得被认真记下。</h2>
+      <div class="mt-12 grid gap-8 md:grid-cols-2">
+        <p data-story-reveal class="max-w-md text-lg leading-9 text-[#536357]">光落在桌面上的角度，一句没有说完的话，或者一条回家的路。那些看似微小的东西，往往是故事的开始。</p>
+        <div data-parallax class="rounded-3xl bg-[#e4e9dc] p-10 md:p-16"><p class="text-sm text-[#66786a]">一则素材</p><p class="serif mt-10 text-2xl leading-relaxed">“雨停后，门口的风铃还响了一会儿。”</p><p class="mt-8 text-sm text-[#66786a]">街角书店 · 下午</p></div>
+      </div>
+    </section>
+    <section class="story-panel" id="story-panel" aria-labelledby="story-title">
+      <div class="story-orbit" aria-hidden="true"></div>
+      <div class="story-copy"><p class="mb-6 text-sm tracking-widest text-[#bdcbb9]">从片段到文章</p><h2 id="story-title" class="serif text-4xl leading-snug md:text-6xl">先收集，<br>再让想法<span class="story-word">慢慢成形。</span></h2><p class="mt-8 max-w-md leading-8 text-[#d0d9cb]">把看到、听到、想到的东西放在一起。写作的时候，过去的片段会成为新的连接。</p><div class="scroll-line" aria-hidden="true"></div></div>
+    </section>
+    <section class="py-28 md:py-40" aria-labelledby="process-title"><p data-story-reveal class="text-sm tracking-widest text-[#65776a]">一个更自然的过程</p><h2 data-story-reveal id="process-title" class="serif mt-6 max-w-3xl text-4xl leading-snug md:text-6xl">给想法一点空间，<br>也给自己一点时间。</h2><div class="mt-16 grid gap-8 md:grid-cols-3"><article data-story-reveal class="border-t border-[#9dad9d] pt-6"><h3 class="serif text-2xl">捕捉</h3><p class="mt-4 leading-8 text-[#536357]">把片刻的发现放进笔记，保留当时的声音和细节。</p></article><article data-story-reveal class="border-t border-[#9dad9d] pt-6"><h3 class="serif text-2xl">连接</h3><p class="mt-4 leading-8 text-[#536357]">回看散落的素材，找到它们与眼前草稿的联系。</p></article><article data-story-reveal class="border-t border-[#9dad9d] pt-6"><h3 class="serif text-2xl">继续</h3><p class="mt-4 leading-8 text-[#536357]">留下一个小小的提示，下次打开时就知道从哪里开始。</p></article></div></section>
+    <section data-story-reveal class="mb-16 rounded-3xl bg-[#e3e9dc] px-8 py-16 text-center md:py-24"><h2 class="serif text-4xl md:text-5xl">下一篇，从这里开始。</h2><p class="mx-auto mt-5 max-w-md leading-8 text-[#536357]">打开工作台，在草稿和素材之间，找回你想写下的东西。</p><a href="folio-workspace.html" data-motion class="mt-8 inline-block rounded-full bg-[#244c39] px-7 py-3 text-white">进入工作台</a></section>
+  </main>
+  <script>
+    const views = {
+      draft: ['散文集 / 草稿','河岸的慢镜头','清晨六点，我沿着河岸走了一段。桥下的水面还暗着，第一班渡船驶过去，岸边那些倒着的窗户就一扇扇亮了起来。','写作备忘 · 再听一次靠岸时的声音。'],
+      notes: ['散文集 / 现场素材','渡口，六点零五分','船头碰上橡胶轮胎，闷闷的一声。卖豆浆的人抬起头，手里还攥着刚找回来的硬币。','关联草稿 · 河岸的慢镜头']
+    };
+    function showView(key) {
+      ['category','sheet-title','paragraph','excerpt'].forEach((id,i) => {
+        document.getElementById(id).textContent = views[key][i];
+      });
+      Object.keys(views).forEach(id => document.getElementById(id).setAttribute('aria-pressed', String(id === key)));
+    }
+    Object.keys(views).forEach(key => document.getElementById(key).addEventListener('click', () => showView(key)));
+  </script>
+  <script defer src="folio-motion.js"></script>
+</body>
+</html>
