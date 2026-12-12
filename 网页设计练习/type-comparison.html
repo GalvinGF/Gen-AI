@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网页字体对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#242c28;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:1440px;margin:auto;padding:clamp(20px,4vw,64px)}h1{margin:0 0 20px;font-size:2rem}label{display:inline-flex;align-items:center;flex-wrap:wrap;gap:12px}select{font:inherit;background:white;color:inherit;border:1px solid #aaa;border-radius:5px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}h2{font-size:1rem;margin:0}.caption{color:#59645e;font-size:.88rem;margin:6px 0 16px}
+article{background:#fff;border:1px solid #dedfd9;padding:clamp(20px,2.5vw,40px);font-family:var(--copy);line-height:1.85}header{border-bottom:2px solid #395443;padding-bottom:12px;color:#395443}h3{font-family:var(--title);font-size:clamp(2rem,3vw,3rem);line-height:1.2;margin:32px 0 12px}small{color:#58615a}blockquote{margin:22px 0;padding-left:16px;border-left:2px solid #8eaa95}article footer{border-top:1px solid #dcded9;padding-top:12px;font-size:.9rem}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+<main><h1>网页字体对照</h1>
+<label>组合组搭配<select id="pair"><option>衬线标题 × 非衬线正文</option><option>非衬线标题 × 衬线正文</option></select></label>
+<div class="grid" id="samples"></div></main>
+<template id="sample"><section><h2></h2><p class="caption"></p><article><header>街角观察 · 周末随笔</header><h3>雨后的书店</h3><small>星期六 / 下午三点</small><p>雨停以后，街上的声音一点点回来了。书店门口摆着一把湿漉漉的椅子，椅背上挂着一张写到一半的价签。</p><blockquote>“这本可以翻。上一位客人还在里面留了一张车票。”</blockquote><p>我把书翻到折角的那一页。车票上的站名已经褪色，铅笔写的日期却很清楚。</p><footer>下一篇 · 末班车经过的小桥</footer></article></section></template>
+<script>
+const samples=document.querySelector('#samples');
+const pair=document.querySelector('#pair');
+for(const name of ['组合','单衬线','单非衬线']){
+  const fragment=document.querySelector('#sample').content.cloneNode(true);
+  fragment.querySelector('h2').textContent=name;
+  samples.append(fragment);
+}
+function update(){
+  const variants=[pair.selectedIndex===0?['serif','sans']:['sans','serif'],['serif','serif'],['sans','sans']];
+  const names={serif:'衬线',sans:'非衬线'};
+  variants.forEach(([title,copy],i)=>{
+    const section=samples.children[i];
+    section.style.setProperty('--title','var(--'+title+')');
+    section.style.setProperty('--copy','var(--'+copy+')');
+    section.querySelector('.caption').textContent=names[title]+'标题 · '+names[copy]+'正文';
+  });
+}
+pair.addEventListener('change',update);update();
+</script></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>缓动函数 · 弹出效果对比</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f8fa; color: #202939; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  main { max-width: 1100px; padding: 64px 28px; margin: auto; }
+  h1 { margin: 0 0 12px; font-size: clamp(1.9rem, 4vw, 2.7rem); }
+  .intro { color: #5f6979; line-height: 1.7; }
+  .controls { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 32px 0; }
+  button { font: inherit; cursor: pointer; }
+  .all { border: 0; border-radius: 8px; color: white; background: #273c72; padding: 11px 16px; }
+  .all:hover { background: #1a2c59; }
+  .duration { display: flex; align-items: center; gap: 10px; color: #465267; }
+  input { accent-color: #344f92; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .example { min-height: 270px; background: white; border: 1px solid #e1e5eb; border-radius: 14px; padding: 18px; }
+  .example h2 { margin: 0; font-family: ui-monospace, monospace; font-size: 1rem; }
+  .description { margin: 8px 0 26px; color: #687385; font-size: .875rem; }
+  .stage { position: relative; }
+  .trigger { width: 100%; padding: 10px 12px; border: 1px solid #d6dce5; border-radius: 8px; color: #26344b; background: #fff; text-align: left; }
+  .trigger:hover { border-color: #8091aa; background: #f7f9fc; }
+  .trigger::after { content: '＋'; float: right; }
+  .trigger[aria-expanded="true"]::after { content: '−'; }
+  .popover { position: absolute; top: calc(100% + 10px); left: 0; width: 100%; z-index: 1; padding: 14px; border: 1px solid #e0e5ed; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(24,39,70,.12); opacity: 0; transform: translateY(-10px) scale(.94); transform-origin: top center; visibility: hidden; transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing), visibility 0s linear var(--duration); }
+  .popover.open { opacity: 1; transform: translateY(0) scale(1); visibility: visible; transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing), visibility 0s; }
+  .popover strong { font-size: .9rem; }
+  .popover p { color: #687385; font-size: .8rem; line-height: 1.5; margin: 7px 0 0; }
+  :focus-visible { outline: 3px solid #7892d2; outline-offset: 3px; }
+  @media (max-width: 480px) { main { padding: 36px 18px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .example { padding: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .popover, .popover.open { transition-duration: 0s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>缓动函数对比</h1>
+  <p class="intro">点击按钮，感受弹出和收起的节奏。也可以让五个示例同时播放。</p>
+  <div class="controls">
+    <button class="all" id="toggle-all" type="button">全部展开</button>
+    <label class="duration" for="duration">动画时长 <output id="duration-value">0.8 秒</output><input id="duration" type="range" min="0.2" max="2" step="0.1" value="0.8"></label>
+  </div>
+  <div class="grid" id="examples" style="--duration: 0.8s">
+    <section class="example" style="--easing: linear"><h2>linear</h2><p class="description">匀速</p><div class="stage"><button class="trigger" type="button" aria-expanded="false" aria-controls="pop-linear">打开提示</button><div class="popover" id="pop-linear" aria-hidden="true"><strong>小提示</strong><p>这是一段弹出内容。</p></div></div></section>
+    <section class="example" style="--easing: ease-out"><h2>ease-out</h2><p class="description">开始快，结束慢</p><div class="stage"><button class="trigger" type="button" aria-expanded="false" aria-controls="pop-out">打开提示</button><div class="popover" id="pop-out" aria-hidden="true"><strong>小提示</strong><p>这是一段弹出内容。</p></div></div></section>
+    <section class="example" style="--easing: ease-in-out"><h2>ease-in-out</h2><p class="description">开始慢，中间快，结束慢</p><div class="stage"><button class="trigger" type="button" aria-expanded="false" aria-controls="pop-in-out">打开提示</button><div class="popover" id="pop-in-out" aria-hidden="true"><strong>小提示</strong><p>这是一段弹出内容。</p></div></div></section>
+    <section class="example" style="--easing: ease-in"><h2>ease-in</h2><p class="description">开始慢，结束快</p><div class="stage"><button class="trigger" type="button" aria-expanded="false" aria-controls="pop-in">打开提示</button><div class="popover" id="pop-in" aria-hidden="true"><strong>小提示</strong><p>这是一段弹出内容。</p></div></div></section>
+    <section class="example" style="--easing: ease"><h2>ease</h2><p class="description">先加速，再逐渐减速</p><div class="stage"><button class="trigger" type="button" aria-expanded="false" aria-controls="pop-ease">打开提示</button><div class="popover" id="pop-ease" aria-hidden="true"><strong>小提示</strong><p>这是一段弹出内容。</p></div></div></section>
+  </div>
+</main>
+<script>
+  const examples = document.getElementById('examples');
+  const triggers = [...examples.querySelectorAll('.trigger')];
+  const allButton = document.getElementById('toggle-all');
+  const duration = document.getElementById('duration');
+  const durationValue = document.getElementById('duration-value');
+  function setOpen(button, open) {
+    const popover = document.getElementById(button.getAttribute('aria-controls'));
+    button.setAttribute('aria-expanded', String(open));
+    popover.setAttribute('aria-hidden', String(!open));
+    popover.classList.toggle('open', open);
+  }
+  function updateAllButton() {
+    allButton.textContent = triggers.every(button => button.getAttribute('aria-expanded') === 'true') ? '全部收起' : '全部展开';
+  }
+  triggers.forEach(button => button.addEventListener('click', () => {
+    setOpen(button, button.getAttribute('aria-expanded') !== 'true');
+    updateAllButton();
+  }));
+  allButton.addEventListener('click', () => {
+    const open = !triggers.every(button => button.getAttribute('aria-expanded') === 'true');
+    triggers.forEach(button => setOpen(button, open));
+    updateAllButton();
+  });
+  duration.addEventListener('input', () => {
+    examples.style.setProperty('--duration', `${duration.value}s`);
+    durationValue.textContent = `${Number(duration.value).toFixed(1)} 秒`;
+  });
+</script>
+</body>
+</html>
